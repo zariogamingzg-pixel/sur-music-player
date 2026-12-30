@@ -27,7 +27,7 @@ const context = vm.createContext({
   },
   caches: {
     async open() { return cache; },
-    async keys() { return ['sur-shell-v10', 'sur-shell-v11', 'other-app']; },
+    async keys() { return ['sur-shell-v10', 'sur-shell-v11', 'sur-shell-v12', 'sur-shell-v13', 'sur-shell-v14', 'sur-shell-v15', 'sur-shell-v16', 'sur-shell-v17', 'sur-shell-v18', 'other-app']; },
     async delete(key) { deleted.push(key); },
   },
   fetch: (...args) => network(...args),
@@ -48,12 +48,12 @@ function request(path, mode = 'cors', method = 'GET') {
 }
 (async () => {
   await lifecycle('install');
-  assert.equal(saved.size, 18); assert.equal(activated, true);
+  assert.equal(saved.size, 7 + fs.readdirSync("src", { recursive: true }).filter(file => file.endsWith(".js")).length); assert.equal(activated, true);
   for (const path of fs.readdirSync('src/services')) {
     assert(saved.has(new URL(`src/services/${path}`, scope).href));
   }
   await lifecycle('activate');
-  assert.deepEqual(deleted, ['sur-shell-v10']); assert.equal(claimed, true);
+  assert.deepEqual(deleted, ['sur-shell-v10', 'sur-shell-v11', 'sur-shell-v12', 'sur-shell-v13', 'sur-shell-v14', 'sur-shell-v15', 'sur-shell-v16', 'sur-shell-v17']); assert.equal(claimed, true);
   async function verifyShell() {
     let result, pending;
     handlers.get('message')({

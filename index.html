@@ -2,20 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#fafafa" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
-    <meta
-      name="description"
-      content="Your music, in your pocket. A private offline MP3 player."
-    />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Your music, in your pocket. A private offline MP3 player." />
     <title>Sur · Pocket Music</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -27,91 +19,136 @@
     <main>
       <header>
         <a class="brand" href="./" aria-label="Sur home"
-          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v12.2a3 3 0 1 1-2-2.83V5.5L20 3v11.2a3 3 0 1 1-2-2.83V6L9 7.7Z" fill="currentColor"/></svg>sur<span>Music, made personal.</span></a
-        ><button id="help" class="quiet" aria-label="Setup and help">
-          Setup & help
-        </button>
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M9 5v12.2a3 3 0 1 1-2-2.83V5.5L20 3v11.2a3 3 0 1 1-2-2.83V6L9 7.7Z"
+              fill="currentColor"
+            /></svg
+          >sur<span>Music, made personal.</span></a
+        >
+        <nav>
+          <button class="quiet" id="replay">SUR Replay</button
+          ><button class="quiet" id="settings">Settings</button
+          ><button id="help" class="quiet" aria-label="Setup and help">Help</button>
+        </nav>
       </header>
-      <section class="intro">
+      <section class="intro" id="intro">
         <div>
           <p class="eyebrow">YOUR MUSIC. YOUR SPACE.</p>
           <h1>A library.<br />Entirely yours.</h1>
-          <p class="lede">
-            The songs you love, wherever you go.<br />No ads. No interruptions. Just press play.
-          </p>
+          <p class="lede">The songs you love, wherever you go.<br />Your MP3s, ready offline.</p>
         </div>
         <div id="record" class="record" aria-hidden="true">
-          <div class="record-label"><svg class="record-note" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5L21 3V16H19V7L10 8.4V18H8Z" fill="currentColor"/><ellipse cx="6.5" cy="18" rx="3.5" ry="3" fill="currentColor"/><ellipse cx="17.5" cy="16" rx="3.5" ry="3" fill="currentColor"/></svg></div>
+          <div class="record-label">
+            <svg class="record-note" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M8 5L21 3V16H19V7L10 8.4V18H8Z" fill="currentColor" />
+              <ellipse cx="6.5" cy="18" rx="3.5" ry="3" fill="currentColor" />
+              <ellipse cx="17.5" cy="16" rx="3.5" ry="3" fill="currentColor" />
+            </svg>
+          </div>
         </div>
       </section>
       <section class="library">
         <div class="section-head">
           <div>
-            <p class="eyebrow">ON THIS DEVICE</p>
-            <h2>Library <span id="count">0 tracks</span></h2>
+            <p class="eyebrow" id="section-label">ON THIS DEVICE</p>
+            <h2><span id="section-title">Library</span> <span id="count">0 tracks</span></h2>
           </div>
-          <button class="primary" id="import">＋ Add music</button
-          ><input
-            type="file"
-            id="files"
-            multiple
-            accept=".mp3,audio/mpeg"
-            hidden
-          />
+          <div class="actions">
+            <button class="primary" id="start-shuffle">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-2 5-5m2-3c2-3 3-4 5-4h3m-4-4 4 4-4 4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Shuffle</button
+            ><button class="quiet" id="import">＋ Add music</button>
+          </div>
+          <input type="file" id="files" multiple accept=".mp3,audio/mpeg" hidden />
         </div>
         <div class="toolbar">
-          <label class="search"
-            ><span aria-hidden="true">⌕</span
+          <nav class="sources" aria-label="Search source">
+            <button id="local" aria-pressed="true" class="active">My Library</button
+            ><button id="online" aria-pressed="false">YouTube</button>
+          </nav>
+          <div class="search">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15.5 15.5 6 6" /></svg
             ><input
               id="search"
               type="search"
               placeholder="Find a song or artist…"
-              aria-label="Search songs or artists" /></label
-          ><select id="sort" aria-label="Sort songs">
-            <option value="title">Title A–Z</option>
-            <option value="artist">Artist A–Z</option>
-            <option value="new">Recently added</option>
-          </select>
+              aria-label="Search songs or artists"
+              maxlength="150"
+            /><button id="clear" aria-label="Clear search">×</button>
+          </div>
         </div>
-        <nav class="tabs" aria-label="Music collections">
-          <button data-view="all" class="active">All songs</button
-          ><button data-view="favourites">♡ Favourites</button
-          ><select id="playlist" aria-label="Choose playlist">
-            <option value="">Playlists</option></select
-          ><button id="new-playlist" aria-label="Create playlist">
-            ＋ New playlist
-          </button>
-        </nav>
-        <div id="empty" class="empty">
-          <div class="empty-icon" aria-hidden="true">♫</div>
-          <h3>Make yourself at home.</h3>
-          <p>
-            Keep your MP3s in a folder in Files, then tap
-            <strong>Add music</strong> and select the songs. They stay on this
-            device.
-          </p>
-          <button id="empty-import" class="text-button">
-            Add your first songs
-          </button>
+        <div id="recent"></div>
+        <section hidden id="youtube"></section>
+        <div id="collection">
+          <nav class="tabs" id="collections" aria-label="Music collections">
+            <button id="browse">Browse</button>
+            <button data-view="all" class="active">All songs</button
+            ><button data-view="favourites">♡ Favourites</button
+            ><select id="playlist" aria-label="Choose playlist">
+              <option value="">Playlists</option></select
+            ><select id="list-sort" aria-label="Sort playlists">
+              <option value="folder">Folders & favourites</option>
+              <option value="name">Playlist name</option>
+              <option value="size">Song count</option></select
+            ><span class="sort-group">
+              <select id="sort" aria-label="Sort songs">
+                <option value="custom">Play order</option>
+                <option value="album">Album</option>
+                <option value="last">Last played</option>
+                <option value="plays">Play count</option>
+                <option value="duration">Duration</option>
+                <option value="title" selected>Title</option>
+                <option value="artist">Artist</option>
+                <option value="new">Recently added</option>
+              </select>
+              <button id="direction" aria-label="Reverse sort">↑</button></span
+            ><button id="new-playlist" aria-label="Create playlist">＋ New playlist</button>
+          </nav>
+          <div id="summary"></div>
+          <div id="empty" class="empty">
+            <div class="empty-icon" aria-hidden="true">♫</div>
+            <h3>Make yourself at home.</h3>
+            <p>
+              Keep your MP3s in a folder in Files, then tap
+              <strong>Add music</strong> and select the songs. They stay on this device.
+            </p>
+            <button id="empty-import" class="text-button">Add your first songs</button>
+          </div>
+          <ol id="tracks" class="tracks" aria-label="Songs"></ol>
         </div>
-        <ol id="tracks" class="tracks" aria-label="Songs"></ol>
         <p id="status" class="status" role="status" aria-live="polite">
           Your library is private. Music is never uploaded.
         </p>
         <div class="library-foot">
-          <span id="storage">Stored on this device</span
-          ><button class="quiet" id="keep">Keep offline</button>
+          <span id="storage">Stored on this device</span><button class="quiet" id="keep">Keep offline</button>
         </div>
       </section>
-      <footer>
-        Made for your music.<span
-          >Private by design. Available offline.</span
-        >
-      </footer>
+      <footer>Made for your music.<span>Private by design. Available offline.</span></footer>
     </main>
-    <section class="player" aria-label="Music player">
-      <div class="playing">
-        <div class="mini-art" aria-hidden="true">♫</div>
+    <section id="player" class="player" aria-label="Music player">
+      <button id="minimise" class="full-only">⌄ &nbsp; Now Playing</button>
+      <div id="playing" class="playing" role="button" tabindex="0" aria-label="Now Playing">
+        <div id="art" class="mini-art" aria-hidden="true">♫</div>
         <div>
           <strong id="playing-title">A soundtrack of your own</strong
           ><span id="playing-artist">Choose a song to begin</span>
@@ -119,13 +156,43 @@
       </div>
       <div class="transport">
         <div class="buttons">
-          <button id="shuffle" aria-label="Shuffle" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-2 5-5m2-3c2-3 3-4 5-4h3m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button
-          ><button id="previous" aria-label="Previous track"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 4h3v16H2zm13 0v16L5 12zm11 0v16L16 12z" fill="currentColor"/></svg></button
-          ><button id="play" class="play" aria-label="Play"><svg class="play-icon play-icon-start" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg><svg class="play-icon play-icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button
-          ><button id="next" aria-label="Next track"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M23 4h3v16h-3zM13 4v16l10-8zM2 4v16l10-8z" fill="currentColor"/></svg></button
+          <button id="shuffle" aria-label="Shuffle and play" title="Shuffle and play" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-2 5-5m2-3c2-3 3-4 5-4h3m-4-4 4 4-4 4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg></button
+          ><button id="previous" aria-label="Previous track">
+            <svg viewBox="0 0 28 24" aria-hidden="true">
+              <path d="M2 4h3v16H2zm13 0v16L5 12zm11 0v16L16 12z" fill="currentColor" />
+            </svg></button
+          ><button id="play" class="play" aria-label="Play">
+            <svg class="play-icon play-icon-start" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M8 5v14l11-7Z" fill="currentColor" /></svg
+            ><svg class="play-icon play-icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" />
+              <rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" />
+            </svg></button
+          ><button id="next" aria-label="Next track">
+            <svg viewBox="0 0 28 24" aria-hidden="true">
+              <path d="M23 4h3v16h-3zM13 4v16l10-8zM2 4v16l10-8z" fill="currentColor" />
+            </svg></button
           ><button id="repeat" aria-label="Repeat off" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-3v4a3 3 0 0 1-3 3H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-3v4a3 3 0 0 1-3 3H3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </button>
         </div>
         <div class="timeline">
@@ -142,10 +209,28 @@
         </div>
       </div>
       <div class="player-note">
-        YOUR PERSONAL SOUNDTRACK<br /><span>Stored on this device</span>
+        <button class="full-only" id="like" aria-label="Favourite song">♡</button
+        ><button id="lyrics" class="full-only">Lyrics</button
+        ><button id="queue">
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2" /></svg
+          >Up Next</button
+        ><button id="options" class="full-only" aria-label="More options">•••</button
+        ><button id="find-video" class="full-only">Search on YouTube</button>
       </div>
       <audio id="audio" preload="metadata" playsinline></audio>
     </section>
+    <dialog id="video" aria-label="YouTube"></dialog>
+    <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
     <dialog id="guide">
       <div class="dialog-head">
         <h2>Your music, your space.</h2>
@@ -153,65 +238,46 @@
       </div>
       <ol>
         <li>
-          Put your MP3s in a music folder in the iPhone Files app. Download any
-          iCloud-only files first.
+          Put your MP3s in a music folder in the iPhone Files app. Download any iCloud-only files first.
         </li>
+        <li>Open this site in Safari. Use Share → Add to Home Screen → Open as Web App, if offered.</li>
         <li>
-          Open this site in Safari. Use Share → Add to Home Screen → Open as Web
-          App, if offered.
+          Tap Add music, open your folder, and select the MP3s. Importing creates a separate offline copy;
+          folder changes do not sync automatically.
         </li>
+        <li>Tap Keep offline and wait for confirmation. Then try opening the app in airplane mode.</li>
         <li>
-          Tap Add music, open your folder, and select the MP3s. Importing
-          creates a separate offline copy; folder changes do not sync
-          automatically.
-        </li>
-        <li>
-          Tap Keep offline and wait for confirmation. Then try opening the app
-          in airplane mode.
-        </li>
-        <li>
-          Start a song, then lock your phone. This player uses standard audio
-          and lock-screen controls where supported. Background playback and
-          advancing tracks must be checked on your iPhone.
+          Start a song, then lock your phone. This player uses standard audio and lock-screen controls where
+          supported. Background playback and advancing tracks must be checked on your iPhone.
         </li>
       </ol>
       <p>
-        Keep the originals. iOS can remove website storage when space is low or
-        browser data is cleared. Libraries are separate for each browser or
-        installed app. Import inside the Home Screen app you plan to use.
+        Keep the originals. iOS can remove website storage when space is low or browser data is cleared.
+        Libraries are separate for each browser or installed app. Import inside the Home Screen app you plan
+        to use.
       </p>
       <p>
-        No accounts for music, subscriptions, ads, or uploads. Hosting access
-        may require your existing ChatGPT sign-in.
+        Local music stays private. YouTube search sends your query to the site and YouTube. YouTube playback
+        needs internet and may include ads.
       </p>
     </dialog>
     <dialog id="playlist-dialog">
       <form id="playlist-form">
         <div class="dialog-head">
           <h2>Make a playlist</h2>
-          <button type="button" id="close-playlist" aria-label="Cancel">
-            ✕
-          </button>
+          <button type="button" id="close-playlist" aria-label="Cancel">✕</button>
         </div>
         <label
-          >Name<input
-            id="playlist-name"
-            maxlength="60"
-            required
-            placeholder="Late-night favourites" /></label
+          >Name<input id="playlist-name" maxlength="60" required placeholder="Late-night favourites" /></label
         ><button class="primary" type="submit">Create playlist</button>
       </form>
     </dialog>
     <dialog id="delete-dialog">
       <form method="dialog">
         <h2>Remove this song?</h2>
-        <p>
-          This removes the player’s copy and playlist entries. The original in
-          Files stays where it is.
-        </p>
+        <p>This removes the player’s copy and playlist entries. The original in Files stays where it is.</p>
         <div class="dialog-actions">
-          <button value="cancel">Cancel</button
-          ><button class="primary" value="remove">Remove song</button>
+          <button value="cancel">Cancel</button><button class="primary" value="remove">Remove song</button>
         </div>
       </form>
     </dialog>

@@ -1,8 +1,22 @@
-const CACHE = "sur-shell-v11";
+const CACHE = "sur-shell-v18";
 const SHELL = [
   "./",
   "./index.html",
   "./style.css",
+  "./src/ui/dom.js",
+  "./src/ui/search.js",
+  "./src/services/youtube.js",
+  "./src/services/session.js",
+  "./src/services/metadata.js",
+  "./src/services/collections.js",
+  "./src/ui/panels.js",
+  "./src/services/listening.js",
+  "./src/ui/replay.js",
+  "./src/ui/now.js",
+  "./src/services/backup.js",
+  "./src/ui/settings.js",
+  "./src/services/transitions.js",
+  "./src/services/queue.js",
   "./app.js",
   "./src/app.js",
   "./src/core/app-state.js",

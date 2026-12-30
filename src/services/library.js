@@ -1,23 +1,11 @@
 import { createID, fileFingerprint, trackFromFile } from "../utils/format.js";
 
-/** Pure collection selector, shared by the library UI and playback queues. */
-export function selectVisibleTracks(state) {
-  const playlist = state.playlists.find((item) => item.id === state.view);
-  const search = state.search.toLowerCase();
-  const visible = state.tracks.filter((track) =>
-    (state.view === "all" || (state.view === "favourites"
-      ? track.favourite : playlist?.tracks.includes(track.id))) &&
-    `${track.title} ${track.artist}`.toLowerCase().includes(search),
-  );
-  return visible.sort((a, b) => state.sort === "new"
-    ? b.added - a.added
-    : state.sort === "artist"
-      ? a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title)
-      : a.title.localeCompare(b.title));
-}
+import { metadata, duration } from "./metadata.js";
+import { selectVisibleTracks } from "./collections.js";
+export { selectVisibleTracks };
 
 /** Library and playlist operations. Storage commits precede in-memory changes. */
-export function createLibrary({ state, storage, notify, onChange, onRemoved }) {
+export function createLibrary({ state, storage, notify, onChange, restore, onRemoved }) {
   let ready;
   let pendingMutation = Promise.resolve();
 
@@ -37,11 +25,15 @@ export function createLibrary({ state, storage, notify, onChange, onRemoved }) {
         const saved = await storage.loadLibrary();
         state.tracks = saved.tracks;
         state.playlists = saved.playlists;
+        if (saved.profile) restore(saved.profile);
         state.libraryLoaded = true;
         onChange();
       } catch {
         state.libraryError = true;
-        notify("This browser could not open offline storage. Open the site in Safari with normal browsing enabled.", true);
+        notify(
+          "This browser could not open offline storage. Open the site in Safari with normal browsing enabled.",
+          true,
+        );
         onChange();
       }
     })();
@@ -70,7 +62,7 @@ export function createLibrary({ state, storage, notify, onChange, onRemoved }) {
           skipped++;
           continue;
         }
-        if (known.has(fileFingerprint(file))) {
+        if (state.prefs.duplicates && known.has(fileFingerprint(file))) {
           duplicates++;
           continue;
         }
@@ -80,15 +72,20 @@ export function createLibrary({ state, storage, notify, onChange, onRemoved }) {
           if (!file.size) throw new Error("This file is empty. Download the MP3 to your device first.");
           // Keep a Blob rather than reading the whole file into an ArrayBuffer;
           // iOS Files providers may stall that read and large files waste RAM.
-          await storage.saveImport(track, new Blob([file], { type: "audio/mpeg" }));
+          const blob = new Blob([file], { type: "audio/mpeg" });
+          if (state.prefs.tags) Object.assign(track, await metadata(blob));
+          const seconds = await duration(blob);
+          if (seconds) track.duration = seconds;
+          await storage.saveImport(track, blob);
           state.tracks.push(track);
           known.add(track.fingerprint);
           added++;
         } catch (error) {
           failed++;
-          failureMessage = error.name === "QuotaExceededError"
-            ? "Storage is full. Free device space before importing more music."
-            : `Could not save ${file.name}. ${error.message || "Check that it is downloaded in Files."}`;
+          failureMessage =
+            error.name === "QuotaExceededError"
+              ? "Storage is full. Free device space before importing more music."
+              : `Could not save ${file.name}. ${error.message || "Check that it is downloaded in Files."}`;
           break;
         }
       }
@@ -99,7 +96,10 @@ export function createLibrary({ state, storage, notify, onChange, onRemoved }) {
       state.importing = false;
       onChange();
       if (state.libraryLoaded) {
-        notify(`${added} imported${duplicates ? `, ${duplicates} already in your library` : ""}${skipped ? `, ${skipped} non-MP3 files skipped` : ""}.${failed ? ` ${failureMessage}` : ""}`, !!failed);
+        notify(
+          `${added} imported${duplicates ? `, ${duplicates} already in your library` : ""}${skipped ? `, ${skipped} non-MP3 files skipped` : ""}.${failed ? ` ${failureMessage}` : ""}`,
+          !!failed,
+        );
       }
     }
   }
@@ -109,22 +109,69 @@ export function createLibrary({ state, storage, notify, onChange, onRemoved }) {
     importFiles,
     getVisible: () => selectVisibleTracks(state),
     setCollection(values) {
-      for (const key of ["view", "search", "sort"]) {
+      if (values.view && values.view !== state.view) {
+        const custom = state.playlists.some((p) => p.id === values.view) || values.view.startsWith("album:");
+        if (custom) state.sort = "custom";
+        else if (state.sort === "custom") state.sort = "title";
+        state.descending = false;
+      }
+      for (const key of ["view", "search", "sort", "descending"]) {
         if (values[key] !== undefined) state[key] = values[key];
       }
       onChange();
     },
-    toggleFavourite(id) {
+    async rescan() {
+      for (const track of [...state.tracks]) {
+        const blob = storage.peekAudio(track.id);
+        const fields = state.prefs.tags ? await metadata(blob) : {};
+        const seconds = await duration(blob);
+        if (seconds) fields.duration = seconds;
+        await this.updateTrack(track.id, fields, false);
+      }
+      onChange();
+      notify("Library refreshed.");
+    },
+    updateTrack(id, change, refresh = true) {
       return mutate(async () => {
         const track = state.tracks.find((item) => item.id === id);
         if (!track) return;
-        const updated = { ...track, favourite: !track.favourite };
+        const updated = { ...track, ...(typeof change === "function" ? change(track) : change) };
         try {
           await storage.saveTrack(updated);
           Object.assign(track, updated);
-          onChange();
+          if (refresh) onChange();
+          return true;
         } catch {
-          notify("Could not save favourite. Check device storage.", true);
+          notify("Could not save favourite or metadata. Check device storage.", true);
+          return false;
+        }
+      });
+    },
+    toggleFavourite(id) {
+      return this.updateTrack(id, (t) => ({ favourite: !t.favourite }));
+    },
+    editPlaylist(id, change) {
+      return mutate(async () => {
+        const index = state.playlists.findIndex((p) => p.id === id);
+        if (index < 0) return;
+        const list = [...state.playlists];
+        const source = list[index];
+        const changed = change({ ...source, tracks: [...source.tracks] });
+        if (!changed) list.splice(index, 1);
+        else {
+          changed.tracks = [...new Set(changed.tracks)];
+          if (changed.id !== id) list.push(changed);
+          else list[index] = changed;
+        }
+        try {
+          await storage.savePlaylists(list);
+          state.playlists = list;
+          if (!changed && state.view === id) state.view = "all";
+          onChange();
+          return true;
+        } catch {
+          notify("Could not save playlist.", true);
+          return false;
         }
       });
     },
@@ -143,6 +190,7 @@ export function createLibrary({ state, storage, notify, onChange, onRemoved }) {
             await storage.savePlaylists([...state.playlists, playlist]);
             state.playlists.push(playlist);
             state.view = playlist.id;
+            state.sort = "custom";
             onChange();
             notify("Playlist created. Use the List menu beside any song to add or remove it.");
             return playlist;
@@ -160,10 +208,14 @@ export function createLibrary({ state, storage, notify, onChange, onRemoved }) {
         const playlist = state.playlists.find((item) => item.id === playlistID);
         if (!playlist || !state.tracks.some((track) => track.id === trackID)) return;
         const present = playlist.tracks.includes(trackID);
-        const updated = state.playlists.map((item) => item.id === playlistID ? {
-          ...item,
-          tracks: present ? item.tracks.filter((id) => id !== trackID) : [...item.tracks, trackID],
-        } : item);
+        const updated = state.playlists.map((item) =>
+          item.id === playlistID
+            ? {
+                ...item,
+                tracks: present ? item.tracks.filter((id) => id !== trackID) : [...item.tracks, trackID],
+              }
+            : item,
+        );
         try {
           await storage.savePlaylists(updated);
           state.playlists = updated;
@@ -177,7 +229,8 @@ export function createLibrary({ state, storage, notify, onChange, onRemoved }) {
     removeTrack(id) {
       return mutate(async () => {
         const updated = state.playlists.map((playlist) => ({
-          ...playlist, tracks: playlist.tracks.filter((trackID) => trackID !== id),
+          ...playlist,
+          tracks: playlist.tracks.filter((trackID) => trackID !== id),
         }));
         try {
           await storage.removeTrack(id, updated);

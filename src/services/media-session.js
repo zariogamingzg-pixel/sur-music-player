@@ -76,8 +76,8 @@ export function createMediaSession({
         session.metadata = new MediaMetadata({
           title: track.title,
           artist: track.artist,
-          album: "Sur · Your collection",
-          artwork: [{
+          album: track.album || "Sur · Your collection",
+          artwork: track.art ? [{ src:track.art }] : [{
             src: new URL("music-icon.png", location.href).href,
             sizes: "512x512",
             type: "image/png",

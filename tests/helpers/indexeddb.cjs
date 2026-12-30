@@ -38,6 +38,7 @@ function createIndexedDB() {
                 if (!stores.has(store)) throw new Error(`Missing store: ${store}`);
                 return {
                   get: (key) => request(stores.get(store).get(key)),
+                  getAllKeys: () => request([...stores.get(store).keys()]),
                   getAll: () => request([...stores.get(store).values()]),
                   put(value, key) {
                     const copy = structuredClone(value);
